@@ -1,0 +1,24 @@
+local input = [[
+987654321111111
+811111111111119
+234234234234278
+818181911112111
+]]
+
+local accum = 0
+for input:strip():split("\n") as bank do
+	--print(bank)
+	bank = bank:split(""):map(|index, joltage| -> { index = index, joltage = tonumber(joltage) }, true)
+	local prev_battery = bank:slice(1, -13):sorted(|a, b| -> a.joltage > b.joltage or (a.joltage == b.joltage and a.index < b.index))[1]
+	local bank_joltage = prev_battery.joltage
+	--print("- Picked battery at index "..prev_battery.index.." with joltage "..bank_joltage)
+	for i = 11, 1, -1 do
+		local battery = bank:slice(1 + prev_battery.index, -i):sorted(|a, b| -> a.joltage > b.joltage or (a.joltage == b.joltage and a.index < b.index))[1]
+		--print("- Picked battery at index "..battery.index.." with joltage "..battery.joltage)
+		bank_joltage *= 10
+		bank_joltage += battery.joltage
+		prev_battery = battery
+	end
+	accum += bank_joltage
+end
+print(accum)

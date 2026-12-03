@@ -1,0 +1,15 @@
+local input = [[
+987654321111111
+811111111111119
+234234234234278
+818181911112111
+]]
+
+local accum = 0
+for input:strip():split("\n") as bank do
+	bank = bank:split(""):map(|index, joltage| -> { index = index, joltage = tonumber(joltage) }, true)
+	local first_battery = bank:slice(1, -2):sort(|a, b| -> a.joltage > b.joltage or (a.joltage == b.joltage and a.index < b.index))[1]
+	local second_battery = bank:slice(1 + first_battery.index):sort(|a, b| -> a.joltage > b.joltage)[1]
+	accum += first_battery.joltage * 10 + second_battery.joltage
+end
+print(accum)
