@@ -1,0 +1,13 @@
+local input = "11-22,95-115,998-1012,1188511880-1188511890,222220-222224,1698522-1698528,446443-446449,38593856-38593862,565653-565659,824824821-824824827,2121212118-2121212124"
+
+local accum = 0
+local invalid_id_regex = new (require"regex") [[/^(\d+)\1+$/]]
+for input:split(",") as range do
+	local [min, max] = range:split("-"):map(tonumber)
+	for i = min, max do
+		if invalid_id_regex:match(i) then
+			accum += i
+		end
+	end
+end
+print(accum)
