@@ -1,0 +1,30 @@
+local input = [[57
+57
+55
+57
+76
+78
+57
+45
+43
+78
+43
+76
+43
+78
+57
+45
+57
+76
+43
+43
+76]]
+
+local t = {}
+for k, count in input:split("\n"):countvalues() do
+	if id := tonumber(k) then
+		t:insert($object(id, count))
+	end
+end
+t:sort(|a, b| -> a.count > b.count)
+print(t[1].id * t[2].id * t[3].id)
