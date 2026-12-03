@@ -1,0 +1,22 @@
+local input = [[L68
+L30
+R48
+L5
+R60
+L55
+L1
+L99
+R14
+L82
+]]
+
+local cur = 50
+local accum = 0
+for input:strip():replace("L", "-"):replace("R", ""):split("\n") as ins do
+	cur += tonumber(ins)
+	cur %= 100
+	if cur == 0 then
+		++accum
+	end
+end
+print(accum)
