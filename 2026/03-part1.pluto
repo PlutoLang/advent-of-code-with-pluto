@@ -1,0 +1,24 @@
+local map = [[
+#.#.#
+.....
+#.#.#
+.....
+#.#.#
+]]
+
+map = map:strip():split("\n"):map(|line| -> line:split(""))
+local size = #map
+local squares = 0
+for y = 1, size do
+	for x = 1, size do
+		if map[y][x] == "#" then
+			local max_square_size = size - math.max(x, y)
+			for square_size = max_square_size, 1, -1 do
+				if map[y][x + square_size] == "#" and map[y + square_size][x] == "#" and map[y + square_size][x + square_size] == "#" then
+					squares += 1
+				end
+			end
+		end
+	end
+end
+print(squares)

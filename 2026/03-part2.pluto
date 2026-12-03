@@ -1,0 +1,43 @@
+local map = [[
+.#...
+....#
+.....
+#....
+...#.
+]]
+
+map = map:strip():split("\n"):map(|line| -> line:split(""))
+local size = #map
+local squares = 0
+for y = 1, size do
+	for x = 1, size do
+		if map[y][x] == "#" then
+			local max_square_size = size - math.max(x, y)
+			for square_size = max_square_size, 1, -1 do
+				if map[y][x + square_size] == "#" and map[y + square_size][x] == "#" and map[y + square_size][x + square_size] == "#" then
+					squares += 1
+				end
+			end
+
+			--print("Trying for rotated square at "..(x - 1)..","..(y - 1))
+			for square_y = size, 1, -1 do
+				for square_x = size, 1, -1 do
+					local p2x, p2y = x + square_x, y + square_y
+					if p2x <= size and p2y <= size and map[y + square_y][x + square_x] == "#" then
+						--print("Maybe +"..square_x..", +"..square_y)
+						local p3x, p3y = p2x - square_y, p2y + square_x
+						if p3x <= size and p3y <= size and map[p3y][p3x] == "#" then
+							--print("Okay...")
+							local p4x, p4y = x - square_y, y + square_x
+							if p4x <= size and p4y <= size and map[p4y][p4x] == "#" then
+								--print("Hit!")
+								squares += 1
+							end
+						end
+					end
+				end
+			end
+		end
+	end
+end
+print(squares)
