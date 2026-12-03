@@ -1,0 +1,25 @@
+local program = "rybryb"
+
+local alpha2int = { r = 0, o = 1, y = 2, g = 3, b = 4, v = 5 }
+program = program:split(""):countvalues()
+local accum = 0
+local cur = 0
+for { "r", "v", "b", "g", "y", "o" } as c do
+	if program[c] then
+		local v = alpha2int[c]
+		if cur ~= v then
+			local d = v - cur
+			if d <= 0 then
+				d += 6
+			end
+			accum += d
+			cur = v
+			program[c] -= 1
+		end
+		while program[c] ~= 0 do
+			accum += 6
+			program[c] -= 1
+		end
+	end
+end
+print(accum)

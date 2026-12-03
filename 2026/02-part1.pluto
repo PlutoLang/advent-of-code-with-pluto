@@ -1,0 +1,15 @@
+local program = "obbvb"
+
+local alpha2int = { r = 0, o = 1, y = 2, g = 3, b = 4, v = 5 }
+local cur = 0
+local accum = 0
+for program:split("") as c do
+	local v = alpha2int[c]
+	local d = v - cur
+	if d <= 0 then
+		d += 6
+	end
+	accum += d
+	cur = v
+end
+print(accum)
