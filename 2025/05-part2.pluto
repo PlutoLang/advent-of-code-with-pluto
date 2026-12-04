@@ -1,0 +1,35 @@
+local input = [[
+3-5
+10-14
+16-20
+12-18
+
+1
+5
+8
+11
+17
+32
+]]
+
+local ranges = input:strip():split("\n\n")[1]:split("\n"):map(|range| -> range:split("-"):map(tonumber))
+ranges:sort(|a, b| -> a[1] < b[1])
+do
+	local i = 1
+	while i < #ranges - 1 do
+		while ranges[i][1] <= ranges[i + 1][1] and ranges[i + 1][1] <= ranges[i][2] do
+			--print("merging range "..ranges[i + 1][1].."-"..ranges[i + 1][2].." into range "..ranges[i][1].."-"..ranges[i][2])
+			ranges[i][2] = math.max(ranges[i][2], ranges[i + 1][2])
+			ranges:remove(i + 1)
+			if i == #ranges then
+				break
+			end
+		end
+		++i
+	end
+end
+local accum = 0
+for ranges as range do
+	accum += 1 + range[2] - range[1]
+end
+print(accum)

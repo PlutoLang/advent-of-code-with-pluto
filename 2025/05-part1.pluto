@@ -1,0 +1,27 @@
+local input = [[
+3-5
+10-14
+16-20
+12-18
+
+1
+5
+8
+11
+17
+32
+]]
+
+local [ranges, ids] = input:strip():split("\n\n"):map(|x| -> x:split("\n"))
+ranges = ranges:map(|range| -> range:split("-"):map(tonumber))
+ids = ids:map(tonumber)
+local accum = 0
+for ids as id do
+	for ranges as range do
+		if id >= range[1] and id <= range[2] then
+			++accum
+			continue 2
+		end
+	end
+end
+print(accum)
