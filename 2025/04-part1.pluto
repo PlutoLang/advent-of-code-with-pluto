@@ -1,0 +1,37 @@
+local input = [[
+..@@.@@@@.
+@@@.@.@.@@
+@@@@@.@.@@
+@.@@@@..@.
+@@.@@@@.@@
+.@@@@@@@.@
+.@.@.@.@@@
+@.@@@.@@@@
+.@@@@@@@@.
+@.@.@@@.@.
+]]
+
+input = input:strip():split("\n")
+local function roll_count(x, y)
+	return x >= 1 and y >= 1 and x <= #input and y <= #input and input[y][x] == "@" ? 1 : 0
+end
+local accum = 0
+for y = 1, #input do
+	for x = 1, #input do
+		if input[y][x] == "@" then
+			local count =
+				roll_count(x - 1, y - 1) +
+				roll_count(x    , y - 1) +
+				roll_count(x + 1, y - 1) +
+				roll_count(x - 1, y    ) +
+				roll_count(x + 1, y    ) +
+				roll_count(x - 1, y + 1) +
+				roll_count(x    , y + 1) +
+				roll_count(x + 1, y + 1)
+			if count < 4 then
+				++accum
+			end
+		end
+	end
+end
+print(accum)
