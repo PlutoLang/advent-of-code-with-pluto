@@ -1,0 +1,31 @@
+local input = [[rro???g?g?????r???????g???yy?v?o???vb?g???y??v?or????r?o????????r??v?r]]
+
+local function imprint(barcode, inslen)
+	local ip = 1
+	local mold = {}
+	for barcode:split("") as c do
+		if c ~= "?" then
+			if mold[ip] and mold[ip] ~= c then
+				--print("instruction "..ip.." is already "..mold[ip])
+				return
+			end
+			mold[ip] = c
+		end
+		++ip
+		if ip >= inslen then
+			ip -= inslen
+		end
+	end
+	return mold
+end
+
+local function get_min_instructions(barcode)
+	for inslen = 1, #barcode do
+		if imprint(barcode, inslen) then
+			return inslen
+		end
+	end
+	error("could not solve "..barcode)
+end
+
+print(get_min_instructions(input:strip():replace("\n", "")))
