@@ -1,0 +1,50 @@
+local input = "[9] [*9] [/2] [1->9] [oct] [bksp]"
+
+input = input:replace("[", ""):replace("]", ""):split(" ")
+
+local input1 = input:filtered(|x| -> #x == 1 or ("->" in x))
+local input2 = input:filtered(|x| -> x ~= "bksp")
+
+local function eval_ins(value, ins): number
+	if ins == "oct" then
+		value = tonumber(string.format("%o", value))
+	elseif ins == "bksp" then
+		value //= 10
+	elseif ins[1] == "*" then
+		value *= tonumber(ins:sub(2))
+	elseif ins[1] == "/" then
+		value //= tonumber(ins:sub(2))
+	else
+		local [a, b] = ins:split("->")
+		if b then
+			value = tonumber(tostring(value):replace(a, b))
+		else
+			value *= 10
+			value += tonumber(a)
+		end
+	end
+	return value
+end
+
+local seen = {}
+local accum = 0
+local function see(value, ...)
+	if not seen[value] then
+		seen[value] = true
+		accum += value
+		--print(value, ...)
+	end
+end
+for input1 as ins1 do
+	local value1 = eval_ins(0, ins1)
+	see(value1, ins1)
+	for input2 as ins2 do
+		local value2 = eval_ins(value1, ins2)
+		see(value2, ins1, ins2)
+		for input as ins3 do
+			local value3 = eval_ins(value2, ins3)
+			see(value3, ins1, ins2, ins3)
+		end
+	end
+end
+print(accum)
