@@ -1,0 +1,104 @@
+local input = "[9] [*9] [/2] [1->9] [oct] [bksp]"
+
+-- This was my least favourite challenge so far. I did ask Claude about this and it just kept eval_ins with a forward BFS driver, around 20 lines... but well, I had the idea to solve it in reverse for effiency's sake. Not that I implemented it particularly well either, but whatever. 😩
+
+input = input:replace("[", ""):replace("]", ""):split(" ")
+
+local function reverse_eval_ins(possible_inputs, value, ins)
+	if ins == "oct" then
+		if value2 := tonumber(tostring(value), 8) then
+			possible_inputs[value2] = true
+		end
+	elseif ins == "bksp" then
+		value *= 10
+		for i = 0, 9 do
+			possible_inputs[value + i] = true
+		end
+	elseif ins[1] == "*" then
+		local f = tonumber(ins:sub(2))
+		local value2 = value // f
+		if value2 * f == value then
+			possible_inputs[value2] = true
+		end
+	elseif ins[1] == "/" then
+		local f = tonumber(ins:sub(2))
+		value *= f
+		for i = 0, f - 1 do
+			possible_inputs[value + i] = true
+		end
+	else
+		local [a, b] = ins:split("->")
+		if b then
+			local valuestr = tostring(value)
+			if not a in valuestr then
+				for i = 1, (1 << #valuestr) - 1 do
+					local str = {}
+					if valuestr[1] == b and (i & 0b0001) ~= 0 then
+						str[1] = a
+					else
+						str[1] = valuestr[1]
+					end
+					for j = 1, 3 do
+						if #valuestr <= j then
+							break
+						end
+						if valuestr[j + 1] == b and (i >> j) & 1 ~= 0 then
+							str[j + 1] = a
+						else
+							str[j + 1] = valuestr[j + 1]
+						end
+					end
+					str = str:concat("")
+					if tostring(tonumber(str)):replace(a, b) == valuestr then
+						possible_inputs[tonumber(str)] = true
+					end
+				end
+			end
+		else
+			a = tonumber(a)
+			if (value % 10) == a then
+				possible_inputs[value // 10] = true
+			end
+		end
+	end
+end
+
+local reachable = { [0] = true }
+local function is_reachable(value)
+	if reachable[value] ~= nil then
+		return reachable[value]
+	end
+	reachable[value] = "pending"
+	local possible_inputs = {}
+	for input as ins do
+		reverse_eval_ins(possible_inputs, value, ins)
+	end
+	--print(value, dumpvar(possible_inputs))
+	local any_pending = false
+	for value2 in possible_inputs do
+		if value2 <= 9999 and value2 ~= value then
+			local reachable2 = is_reachable(value2)
+			if reachable2 == "pending" then
+				any_pending = true
+			elseif reachable2 then
+				reachable[value] = value2
+				return value2
+			end
+		end
+	end
+	if any_pending then
+		reachable[value] = nil
+		return "pending"
+	end
+	reachable[value] = false
+	return false
+end
+
+local accum = 0
+for i = 1, 9999 do
+	local reachable2 = is_reachable(i)
+	if reachable2 and reachable2 ~= "pending" then
+		accum += i
+	end
+end
+print(accum)
