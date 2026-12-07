@@ -1,6 +1,7 @@
 local input = "[9] [*9] [/2] [1->9] [oct] [bksp]"
 
--- This was my least favourite challenge so far. I did ask Claude about this and it just kept eval_ins with a forward BFS driver, around 20 lines... but well, I had the idea to solve it in reverse for effiency's sake. Not that I implemented it particularly well either, but whatever. 😩
+-- I asked Claude about this and it just kept eval_ins with a forward BFS driver, around 20 lines...
+-- I wanted to keep this idea of doing it in reverse, which ended up being slower due to implementing it with DFS, but whatever.
 
 input = input:replace("[", ""):replace("]", ""):split(" ")
 
