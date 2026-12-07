@@ -1,0 +1,41 @@
+local input = [[
+A is at 10606,13707
+B is +17,-161 from A
+C is -91,+60 from D
+E is at 10379,13888
+G is +0,-0 from H
+SHOVEL is between F and C
+F is at 9960,13817
+D is between E and B
+]]
+
+local map = {}
+for input:strip():split("\n") as line do
+	local [k, v] = line:split(" is ", 2)
+	map[k] = v
+end
+
+local coords = {}
+local function get_coords(k)
+	if not coords[k] then
+		local ins = map[k]
+		if ins:startswith("at ") then
+			coords[k] = ins:sub(4):split(","):map(tonumber)
+		elseif ins:startswith("between ") then
+			local [a, b] = ins:sub(9):split(" and ")
+			local ax, ay = get_coords(a)
+			local bx, by = get_coords(b)
+			coords[k] = { (ax + bx) // 2, (ay + by) // 2 }
+		else
+			local [offset, base] = ins:split(" from ")
+			offset = offset:split(","):map(tonumber)
+			local x, y = get_coords(base)
+			x += offset[1]
+			y += offset[2]
+			coords[k] = { x, y }
+		end
+	end
+	return coords[k]:unpack()
+end
+
+print({ get_coords("SHOVEL") }:concat(","))
