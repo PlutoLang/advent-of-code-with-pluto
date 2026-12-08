@@ -1,0 +1,16 @@
+local input = [[
+Seed: abcde
+Password start: 60
+Password length: 8
+]]
+
+input = require"cat".decode(input, "flat")
+local str = input["Seed"]
+local pwoff = tonumber(input["Password start"])
+local pwlen = tonumber(input["Password length"])
+local n = 1
+while #str < pwoff + pwlen - 1 do
+	str ..= str:sub(n, n + n - 1):reverse()
+	++n
+end
+print(str:sub(pwoff, pwoff + pwlen - 1))
